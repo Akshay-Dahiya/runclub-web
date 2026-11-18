@@ -6,6 +6,7 @@ import RunnerSignOutButton from '../Auth/RunnerSignOutButton'
 import AICoachWidget from '../AICoach/AICoachWidget'
 import CoachDashboard from '../Coach/CoachDashboard'
 import PerformanceCharts from '../PerformanceCharts'
+import { getWeekRange } from '../../lib/week'
 type Provider = 'strava'
 
 const providerMeta: Record<Provider, { name: string; color: string; blurb: string }> = {
@@ -270,14 +271,12 @@ export default function DashboardClient({
 
   // Week stats use a Monday-to-Sunday calendar week.
   const now = new Date()
-  const weekStart = new Date(now)
-  weekStart.setHours(0, 0, 0, 0)
-  weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7))
-  const weekEnd = new Date(weekStart)
-  weekEnd.setDate(weekStart.getDate() + 7)
+  const currentWeek = getWeekRange(now)
+  const weekStart = currentWeek.start
+  const weekEnd = currentWeek.end
   const weekRuns = dbUser.runs.filter((r: any) => {
     const runDate = new Date(r.date)
-    return runDate >= weekStart && runDate < weekEnd
+    return runDate >= weekStart && runDate <= weekEnd
   })
   const weekKm = weekRuns.reduce((s: number, r: any) => s + r.distanceKm, 0)
   const avgPace = dbUser.runs.length > 0
@@ -432,11 +431,11 @@ export default function DashboardClient({
 
       {/* 02 — SNAPSHOT */}
       <section style={{ marginBottom: '80px' }}>
-        <SectionHead label="02 / This Week" title="SNAPSHOT" />
+        <SectionHead label={`02 / Week (${currentWeek.label})`} title="SNAPSHOT" />
         <div className="stats-row" style={{ border: '1px solid var(--border)', borderRadius: '4px', overflow: 'hidden', background: 'var(--border)' }}>
           <StatBox label="KM Done (All Time)" value={actualKm.toFixed(2)} unit="km" sub={`of ${totalTarget} km total plan`} />
           <StatBox label="Plan Completion" value={`${pct}`} unit="%" sub={status === 'green' ? '✓ On track' : status === 'yellow' ? '~ Almost there' : '✕ Catch up!'} />
-          <StatBox label="This Week" value={weekKm.toFixed(2)} unit="km" sub={`${weekRuns.length} sessions`} />
+          <StatBox label={`This Week (${currentWeek.label})`} value={weekKm.toFixed(2)} unit="km" sub={`${weekRuns.length} sessions`} />
           <StatBox label="Avg Pace" value={avgPace > 0 ? `${avgPaceMin}:${avgPaceSec}` : '—'} unit="/km" sub={`across ${dbUser.runs.length} runs`} />
         </div>
       </section>

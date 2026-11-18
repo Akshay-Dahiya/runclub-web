@@ -4,7 +4,7 @@ const prisma = new PrismaClient({ datasources: { db: { url: process.env.PRISMA_D
 async function main() {
   const users = [
     { email: 'anurag@runclub.local', name: 'Anurag Goel' },
-    { email: 'mukesh@runclub.local', name: 'Mukesh Kandol' },
+    { email: 'deepa@runclub.local', name: 'Deepa Grover' },
     { email: 'prateek@runclub.local', name: 'Prateek Yadav' }
   ];
 

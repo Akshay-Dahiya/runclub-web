@@ -670,7 +670,7 @@ export default function CoachOnboarding({
                 className="coach-input"
               />
               <span style={{ fontSize: '10px', color: 'var(--muted)', marginTop: '4px', display: 'block' }}>
-                Indian Navy Half Marathon (Delhi) is on Feb 7, 2027.
+                Select your target race date to build your periodized training block.
               </span>
             </div>
           </div>

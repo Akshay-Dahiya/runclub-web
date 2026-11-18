@@ -1,6 +1,6 @@
 # RunClub Web
 
-Production-ready scaffold for RunClub: Next.js 15 + TypeScript + Tailwind + Prisma + NextAuth + OpenAI + Strava.
+Production-ready scaffold for RunClub: Next.js 15 + TypeScript + Tailwind + Prisma + NextAuth + Gemini + Strava.
 
 Setup
 
@@ -18,4 +18,4 @@ This project is Vercel-ready. Ensure env vars are configured in Vercel and deplo
 Notes
 
 - Fill in `STRAVA_CLIENT_ID/SECRET` and `GOOGLE_CLIENT_ID/SECRET` for OAuth.
-- OpenAI integration requires `OPENAI_API_KEY`.
+- AI Coach integration requires `GEMINI_API_KEY`.

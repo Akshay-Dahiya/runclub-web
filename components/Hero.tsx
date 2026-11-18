@@ -138,6 +138,11 @@ export default function Hero({ thisWeekKm = 142, activeRunnersCount = 16 }: Hero
           <span style={{ fontSize: '1.2rem' }}>→</span>
         </a>
 
+        {/* How to register helper */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#475569', fontWeight: 500, marginTop: '4px' }}>
+          <span><strong>How to join:</strong> 1. Click Connect with Strava &nbsp;·&nbsp; 2. Authorize read access &nbsp;·&nbsp; 3. You're in! Runs sync automatically.</span>
+        </div>
+
         <div style={{ fontSize: '12px', fontFamily: 'monospace', color: '#64748B', fontWeight: 600 }}>
           Takes 10 seconds · Free for every runner · No download required
         </div>

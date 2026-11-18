@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  RunClub — Single Source of Truth
-//  Training plans + participant roster for Indian Navy Half Marathon (Delhi), Feb 7, 2027
+//  Training plans + participant roster for Half Marathon preparation
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const RACE_DATE = new Date('2027-02-07T05:00:00+05:30')
@@ -100,7 +100,7 @@ export const PARTICIPANTS: Participant[] = [
   { id: 12, name: 'Rohit Anand',     initials: 'RA',  email: 'rohit@runclub.local',           cat: '10K' },
   { id: 13, name: 'Aryan Chaudhary', initials: 'AC',  email: 'aryan@runclub.local',           cat: 'HM_INT'  },
   { id: 14, name: 'Anurag Goel',     initials: 'AG',  email: 'anurag@runclub.local',          cat: '10K' },
-  { id: 15, name: 'Mukesh Kandol',   initials: 'MK',  email: 'mukesh@runclub.local',          cat: 'HM_INT' },
+  { id: 15, name: 'Deepa Grover',    initials: 'DG',  email: 'deepa@runclub.local',           cat: '10K' },
   { id: 16, name: 'Prateek Yadav',   initials: 'PY',  email: 'prateek@runclub.local',         cat: 'HM_INT' },
 ]
 
