@@ -294,11 +294,31 @@ export default function DashboardClient({
             <p style={{ color: 'var(--muted)', lineHeight: 1.6, margin: '0 0 14px' }}>
               {viewerRunnerName
                 ? `You are connected as ${viewerRunnerName}. Open your own profile to manage your training.`
-                : 'This profile is public. Connect Strava to create your profile, log runs, and open private coaching.'}
+                : `Are you ${dbUser.name}? You can claim this dashboard to log runs directly without Strava.`}
             </p>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+              {!viewerRunnerName && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await fetch('/api/auth/claim', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ runnerId: dbUser.id }),
+                    })
+                    window.location.reload()
+                  }}
+                  style={{
+                    background: 'var(--orange)', color: '#000', border: 'none', borderRadius: '4px',
+                    padding: '8px 16px', fontFamily: 'monospace', fontSize: '11px', fontWeight: 800,
+                    textTransform: 'uppercase', letterSpacing: '0.1em', cursor: 'pointer'
+                  }}
+                >
+                  Claim & Log Runs as {dbUser.name.split(' ')[0]} →
+                </button>
+              )}
               {viewerRunnerName && <RunnerSignOutButton />}
-              <Link href="/api/strava" style={{ color: 'var(--orange)', fontWeight: 700, textDecoration: 'none' }}>Connect Strava</Link>
+              <Link href="/api/strava" style={{ color: 'var(--orange)', fontWeight: 700, textDecoration: 'none', fontSize: '13px' }}>Or Connect Strava</Link>
             </div>
           </div>
         )}

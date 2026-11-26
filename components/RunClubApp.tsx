@@ -16,6 +16,27 @@ import { getStatus, grandTotal } from '../lib/planData'
 function DashboardPicker({ runners }: { runners: any[] }) {
   const router = useRouter()
   const [selected, setSelected] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const handleOpen = async () => {
+    if (!selected || loading) return
+    setLoading(true)
+    try {
+      // Set session so non-Strava runners have full dashboard ownership and run logging access
+      await fetch('/api/auth/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ runnerId: selected }),
+      })
+      router.push(`/dashboard/${selected}`)
+      router.refresh()
+    } catch {
+      router.push(`/dashboard/${selected}`)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', maxWidth: '540px', margin: '0 auto' }}>
       <select
@@ -37,20 +58,20 @@ function DashboardPicker({ runners }: { runners: any[] }) {
       </select>
       <button
         type="button"
-        onClick={() => { if (selected) router.push(`/dashboard/${selected}`) }}
-        disabled={!selected}
+        onClick={handleOpen}
+        disabled={!selected || loading}
         aria-label="Open selected runner dashboard"
         style={{
-          background: selected ? '#FC4C02' : '#E2E8F0',
-          color: selected ? '#FFFFFF' : '#94A3B8',
+          background: selected && !loading ? '#FC4C02' : '#E2E8F0',
+          color: selected && !loading ? '#FFFFFF' : '#94A3B8',
           border: 'none', borderRadius: '12px',
           padding: '14px 28px', fontSize: '0.95rem', fontWeight: 800,
-          cursor: selected ? 'pointer' : 'not-allowed',
+          cursor: selected && !loading ? 'pointer' : 'not-allowed',
           transition: 'all 0.15s', whiteSpace: 'nowrap',
           boxShadow: selected ? '0 4px 14px rgba(252,76,2,0.3)' : 'none'
         }}
       >
-        Open Dashboard →
+        {loading ? 'Opening...' : 'Open Dashboard →'}
       </button>
     </div>
   )
