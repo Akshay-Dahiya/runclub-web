@@ -7,6 +7,7 @@ import AICoachWidget from '../AICoach/AICoachWidget'
 import CoachDashboard from '../Coach/CoachDashboard'
 import PerformanceCharts from '../PerformanceCharts'
 import { getWeekRange } from '../../lib/week'
+import { parsePaceToSec, parseDurationToSec, formatPace, formatDuration } from '../../lib/run-input-parser'
 type Provider = 'strava'
 
 const providerMeta: Record<Provider, { name: string; color: string; blurb: string }> = {
@@ -197,37 +198,6 @@ export default function DashboardClient({
       let durationSec = 0
       let paceSecPerKm = 0
 
-      const parsePaceToSec = (timeStr: string) => {
-        const clean = timeStr.trim().replace(/\./g, ':')
-        if (clean.includes(':')) {
-          const parts = clean.split(':').map(Number)
-          if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]
-          if (parts.length === 2) return parts[0] * 60 + parts[1] // MM:SS
-        }
-        return parseInt(clean, 10) * 60
-      }
-
-      const parseDurationToSec = (timeStr: string, dist: number) => {
-        const clean = timeStr.trim().replace(/\./g, ':')
-        if (clean.includes(':')) {
-          const parts = clean.split(':').map(Number)
-          if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2] // HH:MM:SS
-          if (parts.length === 2) {
-            const optionA = parts[0] * 3600 + parts[1] * 60 // HH:MM
-            const optionB = parts[0] * 60 + parts[1] // MM:SS
-            const paceA = dist > 0 ? optionA / dist : 0
-            const paceB = dist > 0 ? optionB / dist : 0
-            const realisticA = paceA >= 150 && paceA <= 900
-            const realisticB = paceB >= 150 && paceB <= 900
-            if (realisticA && !realisticB) return optionA
-            if (realisticB && !realisticA) return optionB
-            if (parts[0] >= 3) return optionB
-            return optionA
-          }
-        }
-        return parseInt(clean, 10) * 60 // plain number assumed minutes
-      }
-
       if (pace && !duration) {
         paceSecPerKm = parsePaceToSec(pace)
         durationSec = Math.round(distKm * paceSecPerKm)
@@ -382,20 +352,33 @@ export default function DashboardClient({
                 className="form-input"
               />
             </div>
-            <div style={{ width: '100%', fontFamily: 'monospace', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.2em', opacity: 0.8, color: 'var(--accent)', marginTop: '4px', marginBottom: '-4px' }}>Enter Pace OR Duration (optional)</div>
+            <div style={{ width: '100%', fontFamily: 'monospace', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.15em', opacity: 0.9, color: 'var(--accent)', marginTop: '4px', marginBottom: '-4px' }}>
+              Enter Pace OR Duration · Type naturally (e.g. 530, 5.30, 5-30 or 45 mins)
+            </div>
             <div className="form-group">
-              <label className="form-label" htmlFor="run-pace">Pace (MM:SS)</label>
+              <label className="form-label" htmlFor="run-pace">Pace (min/km)</label>
               <input
-                id="run-pace" type="text" placeholder="5:30"
-                value={pace} onChange={e => setPace(e.target.value)}
+                id="run-pace" type="text" placeholder="5:30 (or 530, 5.30)"
+                value={pace}
+                onChange={e => setPace(e.target.value)}
+                onBlur={e => {
+                  const sec = parsePaceToSec(e.target.value)
+                  if (sec > 0) setPace(formatPace(sec))
+                }}
                 className="form-input"
               />
             </div>
             <div className="form-group">
-              <label className="form-label" htmlFor="run-duration">Duration (HH:MM) <span style={{ opacity: 0.5, fontWeight: 'normal' }}>(optional)</span></label>
+              <label className="form-label" htmlFor="run-duration">Duration <span style={{ opacity: 0.5, fontWeight: 'normal' }}>(optional)</span></label>
               <input
-                id="run-duration" type="text" placeholder="0:45"
-                value={duration} onChange={e => setDuration(e.target.value)}
+                id="run-duration" type="text" placeholder="45 (or 45m, 1:15)"
+                value={duration}
+                onChange={e => setDuration(e.target.value)}
+                onBlur={e => {
+                  const distKm = parseFloat(distance) || 0
+                  const sec = parseDurationToSec(e.target.value, distKm)
+                  if (sec > 0) setDuration(formatDuration(sec))
+                }}
                 className="form-input"
               />
             </div>

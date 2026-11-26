@@ -2,49 +2,19 @@
 
 import { prisma } from '../lib/prisma'
 import { revalidatePath } from 'next/cache'
+import { parsePaceToSec, parseDurationToSec } from '../lib/run-input-parser'
 
 export async function logRun(formData: FormData) {
   const email = formData.get('email') as string
   const distanceKm = parseFloat(formData.get('distance') as string)
   const dateStr = formData.get('date') as string
-  const pace = formData.get('pace') as string // "5:30" format
-  const duration = formData.get('duration') as string // "45:00" format
+  const pace = formData.get('pace') as string // "5:30", "5.30", "530", etc.
+  const duration = formData.get('duration') as string // "45:00", "45", etc.
   const hrStr = formData.get('heartRate') as string
   const avgHeartRate = hrStr ? parseInt(hrStr, 10) : null
 
   if (!email || !distanceKm || !dateStr) {
     throw new Error('Missing required fields')
-  }
-
-  const parsePaceToSec = (timeStr: string) => {
-    const clean = timeStr.trim().replace(/\./g, ':')
-    if (clean.includes(':')) {
-      const parts = clean.split(':').map(Number)
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]
-      if (parts.length === 2) return parts[0] * 60 + parts[1] // MM:SS
-    }
-    return parseInt(clean, 10) * 60 || 0
-  }
-
-  const parseDurationToSec = (timeStr: string, dist: number) => {
-    const clean = timeStr.trim().replace(/\./g, ':')
-    if (clean.includes(':')) {
-      const parts = clean.split(':').map(Number)
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2] // HH:MM:SS
-      if (parts.length === 2) {
-        const optionA = parts[0] * 3600 + parts[1] * 60 // HH:MM
-        const optionB = parts[0] * 60 + parts[1] // MM:SS
-        const paceA = dist > 0 ? optionA / dist : 0
-        const paceB = dist > 0 ? optionB / dist : 0
-        const realisticA = paceA >= 150 && paceA <= 900
-        const realisticB = paceB >= 150 && paceB <= 900
-        if (realisticA && !realisticB) return optionA
-        if (realisticB && !realisticA) return optionB
-        if (parts[0] >= 3) return optionB
-        return optionA
-      }
-    }
-    return parseInt(clean, 10) * 60 || 0
   }
 
   let paceSecPerKm = 0
